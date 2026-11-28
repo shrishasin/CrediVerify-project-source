@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { UserPlus, Download, CheckCircle, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
+import { registerDemoUser } from '@/services/demoAuth';
 import jsPDF from 'jspdf';
 
 const SignUp = () => {
@@ -101,28 +101,24 @@ const SignUp = () => {
     }
 
     setLoading(true);
-    const { error: signUpError } = await supabase.auth.signUp({
-      email: form.email,
+    const registrationError = registerDemoUser({
+      email: form.email.trim(),
       password: form.password,
-      options: {
-        data: {
-          first_name: form.firstName,
-          last_name: form.lastName || null,
-          dob: form.dob,
-          mobile: form.mobile,
-          aadhaar: form.aadhaar,
-        },
+      profile: {
+        firstName: form.firstName,
+        lastName: form.lastName,
+        dob: form.dob,
+        mobile: form.mobile,
+        aadhaar: form.aadhaar,
       },
     });
     setLoading(false);
 
-    if (signUpError) {
-      setError(signUpError.message);
+    if (registrationError) {
+      setError(registrationError);
       return;
     }
 
-    // Sign out after signup so user logs in explicitly
-    await supabase.auth.signOut();
     toast.success(t('signup.success'));
     setSubmitted(true);
   };
